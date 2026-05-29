@@ -1,0 +1,23 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "INPUT=$(cat); F=$(echo \"$INPUT\" | /c/Python39/python -c \"import sys,json; print(json.loads(sys.stdin.read()).get('tool_input',{}).get('file_path',''))\"); case \"$F\" in *.py) command -v ruff >/dev/null 2>&1 && ruff format \"$F\";; esac 2>/dev/null || true",
+            "timeout": 30,
+            "statusMessage": "Formatting Python with ruff..."
+          },
+          {
+            "type": "command",
+            "command": "INPUT=$(cat); F=$(echo \"$INPUT\" | /c/Python39/python -c \"import sys,json; print(json.loads(sys.stdin.read()).get('tool_input',{}).get('file_path',''))\"); case \"$F\" in *.dart) command -v dart >/dev/null 2>&1 && dart format \"$F\";; esac 2>/dev/null || true",
+            "timeout": 30,
+            "statusMessage": "Formatting Dart..."
+          }
+        ]
+      }
+    ]
+  }
+}

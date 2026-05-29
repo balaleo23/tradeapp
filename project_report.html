@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trading Alert App — Project Report</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; color: #1a1a2e; background: #f8f9fc; }
+
+  .cover {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    color: white;
+    padding: 80px 60px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    page-break-after: always;
+  }
+  .cover .badge {
+    background: rgba(229, 57, 53, 0.85);
+    display: inline-block;
+    padding: 6px 18px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 30px;
+    font-weight: 600;
+  }
+  .cover h1 { font-size: 52px; font-weight: 700; line-height: 1.15; margin-bottom: 20px; }
+  .cover h1 span { color: #e53935; }
+  .cover p.subtitle { font-size: 18px; color: rgba(255,255,255,0.7); max-width: 520px; line-height: 1.6; margin-bottom: 50px; }
+  .cover .meta { border-top: 1px solid rgba(255,255,255,0.15); padding-top: 30px; display: flex; gap: 50px; }
+  .cover .meta-item label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: rgba(255,255,255,0.5); margin-bottom: 6px; }
+  .cover .meta-item span { font-size: 15px; font-weight: 500; }
+
+  .page { padding: 50px 60px; max-width: 900px; margin: 0 auto; }
+
+  .section-header {
+    display: flex; align-items: center; gap: 15px;
+    margin: 50px 0 30px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #e8eaf0;
+  }
+  .section-header .icon {
+    width: 42px; height: 42px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  .icon-green { background: #e8f5e9; }
+  .icon-blue  { background: #e3f2fd; }
+  .icon-orange{ background: #fff3e0; }
+  .section-header h2 { font-size: 26px; font-weight: 700; }
+
+  .summary-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 40px;
+  }
+  .summary-card {
+    background: white; border-radius: 12px; padding: 22px;
+    border: 1px solid #e8eaf0; text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .summary-card .num { font-size: 36px; font-weight: 800; color: #1a1a2e; }
+  .summary-card .num.green { color: #2e7d32; }
+  .summary-card .num.orange { color: #e65100; }
+  .summary-card .num.blue { color: #1565c0; }
+  .summary-card .lbl { font-size: 13px; color: #666; margin-top: 4px; font-weight: 500; }
+
+  .category { margin-bottom: 36px; }
+  .category h3 {
+    font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px;
+    color: #888; margin-bottom: 14px; font-weight: 600;
+  }
+
+  .item {
+    background: white; border-radius: 10px; padding: 16px 20px;
+    margin-bottom: 10px; border: 1px solid #e8eaf0;
+    display: flex; align-items: flex-start; gap: 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+  }
+  .item .status {
+    width: 26px; height: 26px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; flex-shrink: 0; margin-top: 1px;
+  }
+  .status-done    { background: #e8f5e9; color: #2e7d32; }
+  .status-pending { background: #fff8e1; color: #f57f17; }
+  .status-manual  { background: #fce4ec; color: #c62828; }
+  .item-content h4 { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+  .item-content p  { font-size: 13px; color: #666; line-height: 1.5; }
+  .item-content code {
+    background: #f0f2f8; padding: 1px 6px; border-radius: 4px;
+    font-family: 'Cascadia Code', 'Consolas', monospace; font-size: 12px; color: #1565c0;
+  }
+
+  .phase-card {
+    background: white; border-radius: 12px; border: 1px solid #e8eaf0;
+    margin-bottom: 20px; overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .phase-header {
+    padding: 18px 22px; display: flex; align-items: center; gap: 14px;
+    border-bottom: 1px solid #f0f2f8;
+  }
+  .phase-num {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 15px; flex-shrink: 0;
+  }
+  .p1 { background: #e3f2fd; color: #1565c0; }
+  .p2 { background: #f3e5f5; color: #6a1b9a; }
+  .p3 { background: #e8f5e9; color: #1b5e20; }
+  .p4 { background: #fff8e1; color: #e65100; }
+  .p5 { background: #fce4ec; color: #880e4f; }
+  .p6 { background: #e0f2f1; color: #004d40; }
+  .phase-header-text h3 { font-size: 17px; font-weight: 700; }
+  .phase-header-text p  { font-size: 13px; color: #888; margin-top: 2px; }
+  .phase-body { padding: 18px 22px; }
+  .task-list { list-style: none; }
+  .task-list li {
+    padding: 8px 0; border-bottom: 1px solid #f5f5f5;
+    font-size: 14px; display: flex; align-items: flex-start; gap: 10px; line-height: 1.5;
+  }
+  .task-list li:last-child { border-bottom: none; }
+  .task-list li::before { content: "›"; color: #bbb; font-size: 18px; line-height: 1.2; flex-shrink: 0; }
+  .task-list li strong { color: #1a1a2e; }
+  .task-list li span { color: #666; }
+
+  .tech-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 30px;
+  }
+  .tech-card {
+    background: white; border-radius: 10px; padding: 16px 18px;
+    border: 1px solid #e8eaf0; display: flex; align-items: center; gap: 12px;
+  }
+  .tech-icon { font-size: 24px; }
+  .tech-card h4 { font-size: 14px; font-weight: 600; }
+  .tech-card p  { font-size: 12px; color: #888; margin-top: 2px; }
+
+  .timeline {
+    position: relative; padding-left: 28px; margin-top: 10px;
+  }
+  .timeline::before {
+    content: ''; position: absolute; left: 10px; top: 0; bottom: 0;
+    width: 2px; background: #e8eaf0;
+  }
+  .tl-item { position: relative; margin-bottom: 18px; }
+  .tl-dot {
+    position: absolute; left: -24px; top: 4px;
+    width: 12px; height: 12px; border-radius: 50%; border: 2px solid white;
+    box-shadow: 0 0 0 2px currentColor;
+  }
+  .tl-now  { color: #2e7d32; }
+  .tl-soon { color: #1565c0; }
+  .tl-mid  { color: #e65100; }
+  .tl-far  { color: #6a1b9a; }
+  .tl-item h4 { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+  .tl-item p  { font-size: 13px; color: #666; }
+  .tl-item .tag {
+    display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px;
+    margin-left: 8px; font-weight: 600;
+  }
+  .tag-now  { background: #e8f5e9; color: #2e7d32; }
+  .tag-soon { background: #e3f2fd; color: #1565c0; }
+  .tag-mid  { background: #fff3e0; color: #e65100; }
+  .tag-far  { background: #f3e5f5; color: #6a1b9a; }
+
+  .note-box {
+    background: #e3f2fd; border-left: 4px solid #1565c0;
+    border-radius: 0 8px 8px 0; padding: 14px 18px; margin: 20px 0;
+    font-size: 13px; color: #1a237e; line-height: 1.6;
+  }
+
+  .footer-page {
+    background: #1a1a2e; color: white;
+    padding: 50px 60px; margin-top: 60px;
+    page-break-before: always;
+    display: flex; flex-direction: column; gap: 30px;
+  }
+  .footer-page h2 { font-size: 28px; font-weight: 700; margin-bottom: 10px; }
+  .footer-page p { color: rgba(255,255,255,0.65); font-size: 14px; line-height: 1.7; }
+  .footer-cols { display: grid; grid-template-columns: repeat(3,1fr); gap: 30px; }
+  .footer-col h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: rgba(255,255,255,0.45); margin-bottom: 14px; }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { font-size: 13px; color: rgba(255,255,255,0.75); padding: 4px 0; }
+
+  @media print {
+    body { background: white; }
+    .cover { min-height: auto; padding: 60px 50px; }
+    .page { padding: 40px 50px; }
+    .phase-card, .item, .summary-card, .tech-card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER PAGE -->
+<div class="cover">
+  <div class="badge">Project Report · May 2026</div>
+  <h1>Trading Alert<br><span>Online App</span></h1>
+  <p class="subtitle">
+    A cross-platform real-time trading alert system built with Flutter and Python FastAPI,
+    targeting Windows, Android, macOS, and Linux.
+  </p>
+  <div class="meta">
+    <div class="meta-item">
+      <label>Stack</label>
+      <span>Flutter 3.44 + FastAPI</span>
+    </div>
+    <div class="meta-item">
+      <label>Brokerage API</label>
+      <span>Zerodha Kite Connect</span>
+    </div>
+    <div class="meta-item">
+      <label>CI/CD</label>
+      <span>GitHub Actions</span>
+    </div>
+    <div class="meta-item">
+      <label>Report Date</label>
+      <span>29 May 2026</span>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- TECH STACK -->
+  <div class="section-header">
+    <div class="icon icon-blue">⚙️</div>
+    <h2>Technology Stack</h2>
+  </div>
+
+  <div class="tech-grid">
+    <div class="tech-card"><div class="tech-icon">📱</div><div><h4>Flutter 3.44.0</h4><p>Frontend — Windows, Android, macOS, Linux</p></div></div>
+    <div class="tech-card"><div class="tech-icon">🐍</div><div><h4>Python FastAPI</h4><p>Backend — async REST API + WebSocket server</p></div></div>
+    <div class="tech-card"><div class="tech-icon">📈</div><div><h4>Zerodha Kite Connect</h4><p>Real-time tick data via brokerage WebSocket</p></div></div>
+    <div class="tech-card"><div class="tech-icon">🔔</div><div><h4>FCM + WebSocket</h4><p>Push notifications + in-app real-time alerts</p></div></div>
+    <div class="tech-card"><div class="tech-icon">🐘</div><div><h4>PostgreSQL (planned)</h4><p>Production DB — async via asyncpg + Alembic</p></div></div>
+    <div class="tech-card"><div class="tech-icon">🚀</div><div><h4>GitHub Actions</h4><p>CI/CD — backend tests + Play Store releases</p></div></div>
+  </div>
+
+  <!-- COMPLETED WORK -->
+  <div class="section-header">
+    <div class="icon icon-green">✅</div>
+    <h2>Work Completed</h2>
+  </div>
+
+  <div class="summary-grid">
+    <div class="summary-card"><div class="num green">13</div><div class="lbl">Items Completed</div></div>
+    <div class="summary-card"><div class="num orange">7</div><div class="lbl">Manual Steps Pending</div></div>
+    <div class="summary-card"><div class="num blue">6</div><div class="lbl">Dev Phases Ahead</div></div>
+  </div>
+
+  <div class="category">
+    <h3>Project Configuration</h3>
+
+    <div class="item">
+      <div class="status status-done">✓</div>
+      <div class="item-content">
+        <h4>CLAUDE.md — Project Documentation</h4>
+        <p>Full stack documentation: commands, architecture, env vars, brokerage API conventions, branch strategy, Android build + Play Store steps, database guidance, code style rules.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="status status-done">✓</div>
+      <div class="item-content">
+        <h4>.gitignore</h4>
+        <p>Covers Python caches, Flutter build artifacts, Android signing keys (<code>*.jks</code>, <code>key.properties</code>), Firebase config (<code>google-services.json</code>), and Claude personal settings.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="status status-done">✓</div>
+      <div class="item-content">
+        <h4>Git Repository Initialized</h4>
+        <p>Empty git repo ready at project root. Push to GitHub to activate CI/CD.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="category">
+    <h3>CI/CD Pipeline</h3>
+
+    <div class="item">
+      <div class="status status-done">✓</div>
+      <div class="item-content">
+        <h4>backend-ci.yml — GitHub Actions</h4>
+        <p>Triggers on push to <code>main</code>/<code>dev</code> under <code>backend/</code>. Steps: Python 3.11 setup → <code>ruff check</code> + <code>ruff format --check</code> → <code>pytest</code> → Docker image build. Deploy step placeholder for chosen host.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="status status-done">✓</div>
+      <div class="item-content">
+        <h4>flutter-release.yml — GitHub Actions</h4>
+        <p>Triggers on version tags (<code>v*</code>). Steps: Flutter stable setup → <code>flutter analyze</code> → <code>flutter test</code> → decode keystore from GitHub Secret → build <code>app-release.aab</code> → upload to Play Store (internal track). Also builds Windows <code>.exe</code> artifact.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="category">
+    <h3>Claude Code Skills (Slash Commands)</h3>
+
+    <div class="item">
+      <div class="status status-done">✓</div>
+      <div class="item-content">
+        <h4><code>/run-backend</code></h4>
+        <p>Creates Python venv if missing, installs deps, checks <code>.env</code>, starts FastAPI dev server on port 8000. Reports docs URL.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="status status-done">✓</div>
+      <div class="item-content">
+        <h4><code>/run-flutter [platform]</code></h4>
+        <p>Runs <code>flutter pub get</code>, checks for connected devices, launches app on <code>android</code> / <code>windows</code> / <code>linux</code> / <code>macos</code>. Handles common SDK errors.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="status status-done">✓</div>
+      <div class="item-content">
+        <h4><code>/build-release [target]</code></h4>
+        <p>Builds signed APK, App Bundle (Play Store), or desktop release. Verifies <code>key.properties</code> before Android builds. Reminds about Play Console upload or CI tag trigger.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="status status-done">✓</div>
+      <div class="item-content">
+        <h4><code>/add-alert [type]</code></h4>
+        <p>Scaffolds a new alert type end-to-end: backend rule model → evaluation logic → API endpoint → Flutter model → UI widget → FCM notification template.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="category">
+    <h3>Auto-Format Hooks (Fire on Every File Save)</h3>
+
+    <div class="item">
+      <div class="status status-done">✓</div>
+      <div class="item-content">
+        <h4>ruff format — Python files</h4>
+        <p>PostToolUse hook in <code>.claude/settings.json</code>. Runs <code>ruff format</code> automatically after every <code>.py</code> file edit. Uses Python at <code>/c/Python39/python</code> to parse hook stdin.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="status status-done">✓</div>
+      <div class="item-content">
+        <h4>dart format — Dart files</h4>
+        <p>PostToolUse hook in <code>.claude/settings.json</code>. Runs <code>dart format</code> automatically after every <code>.dart</code> file edit. Silently skips if <code>dart</code> not on PATH.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="category">
+    <h3>Tools Installed</h3>
+
+    <div class="item">
+      <div class="status status-done">✓</div>
+      <div class="item-content">
+        <h4>Flutter 3.44.0 + Dart 3.12.0</h4>
+        <p>Installed via Scoop. Managed at <code>C:\Users\Balam\scoop\apps\flutter\current\</code>. Update with <code>scoop update flutter</code>.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="status status-done">✓</div>
+      <div class="item-content">
+        <h4>Python 3.9.8 + ruff 0.15.15</h4>
+        <p>Python at <code>C:\Python39\python</code>. ruff installed globally — lints and formats backend code on save.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="status status-done">✓</div>
+      <div class="item-content">
+        <h4>GitHub CLI 2.93.0</h4>
+        <p>Installed via winget. Run <code>gh auth login</code> in a new terminal to authenticate. Enables Claude to create PRs, manage releases, and inspect CI runs.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="status status-done">✓</div>
+      <div class="item-content">
+        <h4>OpenJDK 17.0.19 (Temurin)</h4>
+        <p>At <code>C:\Program Files\Eclipse Adoptium\jdk-17.0.19.10-hotspot\</code>. Required for <code>keytool</code> (Android keystore) and Gradle Android builds.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="status status-done">✓</div>
+      <div class="item-content">
+        <h4>Android SDK 34 + platform-tools</h4>
+        <p>Located at <code>C:\Users\Balam\AppData\Local\Android\Sdk</code>. Includes build-tools, emulator, platform-tools. Missing: <code>cmdline-tools</code> (in progress).</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="status status-done">✓</div>
+      <div class="item-content">
+        <h4>Scoop Package Manager</h4>
+        <p>Installed at <code>C:\Users\Balam\scoop\</code>. No admin required. Use for future dev tools: <code>scoop install &lt;tool&gt;</code>.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PENDING STEPS -->
+  <div class="section-header" style="margin-top:60px;">
+    <div class="icon icon-orange">⚠️</div>
+    <h2>Immediate Pending Steps</h2>
+  </div>
+
+  <div class="note-box">
+    These must be completed before the first code commit or Play Store build. Complete them in order — each one unblocks the next.
+  </div>
+
+  <div class="item">
+    <div class="status status-pending">1</div>
+    <div class="item-content">
+      <h4>Android cmdline-tools — Complete Installation</h4>
+      <p>Download in progress. After it finishes, run <code>flutter doctor --android-licenses</code> to accept SDK licenses. Then run <code>flutter doctor</code> again to confirm Android toolchain is green.</p>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="status status-pending">2</div>
+    <div class="item-content">
+      <h4>Visual Studio C++ Workload</h4>
+      <p>Open Visual Studio Installer → Modify VS 2022 → check <strong>Desktop development with C++</strong>. Adds MSVC v142, C++ CMake tools, Windows 10 SDK. Required for <code>flutter build windows</code>.</p>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="status status-pending">3</div>
+    <div class="item-content">
+      <h4>GitHub CLI Authentication</h4>
+      <p>Open a new terminal and run <code>gh auth login</code>. Choose GitHub.com → HTTPS → browser login. Enables PR creation, release management, and CI monitoring from the terminal.</p>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="status status-manual">4</div>
+    <div class="item-content">
+      <h4>Android Keystore Generation</h4>
+      <p>Run: <code>keytool -genkey -v -keystore release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias trading-alert</code>. Store the <code>.jks</code> file outside the repo (e.g. <code>C:\Users\Balam\keys\</code>). Base64-encode for GitHub Secret: <code>certutil -encode release.jks release.jks.b64</code>.</p>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="status status-manual">5</div>
+    <div class="item-content">
+      <h4>Firebase Project Setup</h4>
+      <p>Go to <strong>console.firebase.google.com</strong> → New project → Add Android app (package: <code>com.yourdomain.tradingalert</code>) → Download <code>google-services.json</code> → place at <code>frontend/android/app/google-services.json</code>.</p>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="status status-manual">6</div>
+    <div class="item-content">
+      <h4>GitHub Repository + Secrets</h4>
+      <p>Create a GitHub repo, push the project, then add Secrets: <code>KEYSTORE_FILE</code>, <code>KEYSTORE_PASSWORD</code>, <code>KEY_ALIAS</code>, <code>KEY_PASSWORD</code>, <code>GOOGLE_SERVICES_JSON</code>, <code>GOOGLE_PLAY_JSON_KEY</code>, plus all backend env vars.</p>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="status status-manual">7</div>
+    <div class="item-content">
+      <h4>Claude Code Plugins</h4>
+      <p>In Claude Code, type: <code>/plugin install skill-creator@claude-plugins-official</code> and <code>/plugin install playwright@claude-plugins-official</code>. Skill-creator helps refine the <code>/add-alert</code> and other skills with evals.</p>
+    </div>
+  </div>
+
+  <!-- DEVELOPMENT PLAN -->
+  <div class="section-header" style="margin-top:60px; page-break-before:always;">
+    <div class="icon icon-blue">🗺️</div>
+    <h2>Development Roadmap</h2>
+  </div>
+
+  <div class="phase-card">
+    <div class="phase-header">
+      <div class="phase-num p1">1</div>
+      <div class="phase-header-text">
+        <h3>Project Skeleton &amp; Backend Foundation</h3>
+        <p>Estimated: 1–2 weeks</p>
+      </div>
+    </div>
+    <div class="phase-body">
+      <ul class="task-list">
+        <li><strong>Flutter app:</strong> <span>Run <code>flutter create frontend</code>, configure package name, add Firebase plugin dependencies to <code>pubspec.yaml</code></span></li>
+        <li><strong>Backend structure:</strong> <span>Create <code>backend/</code> with <code>app/main.py</code>, <code>api/</code>, <code>core/</code>, <code>models/</code>, <code>services/</code> directories. Add <code>requirements.txt</code> with FastAPI, uvicorn, pydantic, sqlalchemy, alembic, aiosqlite.</span></li>
+        <li><strong>Database setup:</strong> <span>Configure SQLite for local dev (<code>aiosqlite</code>) and PostgreSQL for production (<code>asyncpg</code>). Generate first Alembic migration.</span></li>
+        <li><strong>User auth:</strong> <span>JWT-based auth endpoints: <code>POST /auth/register</code>, <code>POST /auth/login</code>. Hash passwords with bcrypt.</span></li>
+        <li><strong>Docker:</strong> <span>Write <code>backend/Dockerfile</code> and <code>docker-compose.yml</code> for local dev with Postgres.</span></li>
+        <li><strong>Push to GitHub:</strong> <span>Create repo, push, verify <code>backend-ci.yml</code> runs green on first push.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase-card">
+    <div class="phase-header">
+      <div class="phase-num p2">2</div>
+      <div class="phase-header-text">
+        <h3>Zerodha Kite Connect Integration</h3>
+        <p>Estimated: 1–2 weeks</p>
+      </div>
+    </div>
+    <div class="phase-body">
+      <ul class="task-list">
+        <li><strong>OAuth flow:</strong> <span>Implement Kite Connect login — redirect URL → access token exchange. Flutter in-app browser for the OAuth step, deep link callback handler.</span></li>
+        <li><strong>Token refresh job:</strong> <span>Access tokens expire daily. Build a background task (APScheduler) to re-authenticate and store the fresh token at startup each day.</span></li>
+        <li><strong>KiteTicker WebSocket:</strong> <span>Connect <code>KiteTicker</code> in a dedicated async task. Subscribe to instruments on user alert creation. Handle reconnect on drop.</span></li>
+        <li><strong>Tick caching:</strong> <span>Cache latest tick in-memory per instrument. Don't re-fetch from API on every alert evaluation — use the cached value.</span></li>
+        <li><strong>Rate limit guard:</strong> <span>Wrap all API calls with a rate limiter respecting Kite's per-second and per-day limits.</span></li>
+        <li><strong>Abstract interface:</strong> <span>Define <code>BrokerageClient</code> abstract class so other brokers (Upstox, Angel Broking) can be added later without touching alert logic.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase-card">
+    <div class="phase-header">
+      <div class="phase-num p3">3</div>
+      <div class="phase-header-text">
+        <h3>Alert Engine</h3>
+        <p>Estimated: 2 weeks</p>
+      </div>
+    </div>
+    <div class="phase-body">
+      <ul class="task-list">
+        <li><strong>Alert rule model:</strong> <span>DB model for alert rules — user, instrument, condition type, threshold, status (active/triggered/paused).</span></li>
+        <li><strong>Evaluation engine:</strong> <span>On each tick, evaluate active rules for that instrument. Built-in types: price above/below threshold, percentage change, volume spike.</span></li>
+        <li><strong>Technical indicators:</strong> <span>RSI, MACD, Bollinger Bands — compute on cached OHLC data. Use <code>pandas-ta</code> or <code>ta-lib</code>.</span></li>
+        <li><strong>Alert CRUD API:</strong> <span><code>POST /alerts</code>, <code>GET /alerts</code>, <code>DELETE /alerts/{id}</code>, <code>PATCH /alerts/{id}/pause</code>.</span></li>
+        <li><strong>Trigger deduplication:</strong> <span>Once an alert fires, mark it as triggered and don't re-fire until the user resets or the condition resets.</span></li>
+        <li><strong>Alert history:</strong> <span>Persist each trigger event with timestamp, instrument, price at trigger, condition.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase-card">
+    <div class="phase-header">
+      <div class="phase-num p4">4</div>
+      <div class="phase-header-text">
+        <h3>Flutter UI + Real-time Notifications</h3>
+        <p>Estimated: 2–3 weeks</p>
+      </div>
+    </div>
+    <div class="phase-body">
+      <ul class="task-list">
+        <li><strong>Auth screens:</strong> <span>Login, register, Kite Connect OAuth flow inside Flutter in-app browser.</span></li>
+        <li><strong>Alert list screen:</strong> <span>Active alerts, triggered history, create/edit/delete. Real-time status update via WebSocket.</span></li>
+        <li><strong>Create alert flow:</strong> <span>Instrument search → select condition type → set threshold → save. Use <code>/add-alert</code> skill to scaffold each new type.</span></li>
+        <li><strong>WebSocket client:</strong> <span>Connect to backend WebSocket on login, receive alert trigger events in real time, update UI state.</span></li>
+        <li><strong>FCM push notifications:</strong> <span>Register device token on login, send to backend. Backend uses FCM to push when an alert fires (works even when app is backgrounded).</span></li>
+        <li><strong>Market data widget:</strong> <span>Live price ticker for instruments the user has active alerts on.</span></li>
+        <li><strong>Cross-platform polish:</strong> <span>Test UI on Windows desktop and Android. Adjust layouts for different screen sizes.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase-card">
+    <div class="phase-header">
+      <div class="phase-num p5">5</div>
+      <div class="phase-header-text">
+        <h3>Production Hardening &amp; Play Store Launch</h3>
+        <p>Estimated: 1–2 weeks</p>
+      </div>
+    </div>
+    <div class="phase-body">
+      <ul class="task-list">
+        <li><strong>Backend deployment:</strong> <span>Choose hosting (Railway/Render for quick start, or VPS with Docker). Set up PostgreSQL, configure env vars, enable HTTPS.</span></li>
+        <li><strong>First release tag:</strong> <span>Tag <code>v1.0.0</code> → <code>flutter-release.yml</code> builds AAB → signs → uploads to Play Store internal track.</span></li>
+        <li><strong>Internal testing:</strong> <span>Add test accounts to Play Console internal track. Verify FCM, WebSocket, and alert engine work end-to-end on a real Android device.</span></li>
+        <li><strong>Monitoring:</strong> <span>Add Sentry (Python SDK + Flutter SDK) for crash reporting. Add structured logging to the FastAPI backend.</span></li>
+        <li><strong>Security audit:</strong> <span>JWT expiry, HTTPS only, no API keys in app bundle, Kite token never sent to client. Run <code>/security-review</code> skill before open beta.</span></li>
+        <li><strong>Play Store listing:</strong> <span>App icon, screenshots, description. Promote from internal → closed testing → production.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase-card">
+    <div class="phase-header">
+      <div class="phase-num p6">6</div>
+      <div class="phase-header-text">
+        <h3>Trade Execution (Future)</h3>
+        <p>After stable alert system</p>
+      </div>
+    </div>
+    <div class="phase-body">
+      <ul class="task-list">
+        <li><strong>Order placement API:</strong> <span>Wrap Kite Connect order endpoints. Support market, limit, and stop-loss orders.</span></li>
+        <li><strong>Alert → auto-execute:</strong> <span>Optional: when an alert triggers, automatically place a pre-configured order.</span></li>
+        <li><strong>Paper trading mode:</strong> <span>Simulate order execution without real money — test strategies safely.</span></li>
+        <li><strong>Portfolio view:</strong> <span>Display current holdings, P&amp;L, order history in Flutter UI.</span></li>
+        <li><strong>Risk controls:</strong> <span>Per-order size limits, daily loss limits, kill switch. Never execute without these in place.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- TIMELINE -->
+  <div class="section-header" style="margin-top: 50px;">
+    <div class="icon icon-blue">📅</div>
+    <h2>Milestone Timeline</h2>
+  </div>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot tl-now"></div>
+      <h4>Today — Setup Complete <span class="tag tag-now">Done</span></h4>
+      <p>Dev environment, CI/CD pipelines, CLAUDE.md, skills, hooks, all tools installed.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot tl-soon"></div>
+      <h4>Week 1–2 — Project Skeleton <span class="tag tag-soon">Next</span></h4>
+      <p>Flutter create, FastAPI structure, SQLite dev DB, auth endpoints, Docker, first CI green run.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot tl-soon"></div>
+      <h4>Week 3–4 — Market Data Live</h4>
+      <p>Zerodha Kite Connect OAuth, KiteTicker WebSocket streaming, tick caching, rate limiting.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot tl-mid"></div>
+      <h4>Week 5–6 — Alert Engine Running <span class="tag tag-mid">Mid</span></h4>
+      <p>Price/RSI/volume alert rules, evaluation engine, trigger + persist + deduplicate.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot tl-mid"></div>
+      <h4>Week 7–9 — Flutter UI + FCM</h4>
+      <p>Full Flutter app: auth, alert CRUD, live WebSocket feed, FCM push, cross-platform testing.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot tl-far"></div>
+      <h4>Week 10–11 — Play Store Launch <span class="tag tag-far">Target</span></h4>
+      <p>Backend deployed, first <code>v1.0.0</code> tag, AAB signed and uploaded, internal testing, production listing.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot tl-far"></div>
+      <h4>Post-Launch — Trade Execution</h4>
+      <p>Order placement, paper trading, portfolio view, risk controls.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- BACK PAGE -->
+<div class="footer-page">
+  <div>
+    <h2>Quick Reference</h2>
+    <p>Commands and resources you'll use every day during development.</p>
+  </div>
+  <div class="footer-cols">
+    <div class="footer-col">
+      <h4>Daily Commands</h4>
+      <ul>
+        <li>/run-backend</li>
+        <li>/run-flutter android</li>
+        <li>/run-flutter windows</li>
+        <li>/add-alert price-threshold</li>
+        <li>scoop update flutter</li>
+        <li>gh pr create</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Release Commands</h4>
+      <ul>
+        <li>/build-release appbundle</li>
+        <li>/build-release windows</li>
+        <li>git tag v1.0.0</li>
+        <li>git push --tags</li>
+        <li>gh run watch</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Key Resources</h4>
+      <ul>
+        <li>console.firebase.google.com</li>
+        <li>kite.trade/docs/connect/v3</li>
+        <li>play.google.com/console</li>
+        <li>flutter.dev/docs</li>
+        <li>fastapi.tiangolo.com</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
